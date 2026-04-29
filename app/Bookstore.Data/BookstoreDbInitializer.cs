@@ -1,14 +1,19 @@
 ﻿using Bookstore.Domain.Books;
 using Bookstore.Domain.ReferenceData;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
-using System.Data.Entity;
+using System.Linq;
 
 namespace Bookstore.Data
 {
-    public class BookstoreDbInitializer : DropCreateDatabaseIfModelChanges<ApplicationDbContext>
+    public static class BookstoreDbInitializer
     {
-        protected override void Seed(ApplicationDbContext context)
+        public static void Initialize(ApplicationDbContext context)
         {
+            context.Database.Migrate();
+
+            if (context.ReferenceData.Any()) return;
+
             var referenceDataItems = new List<ReferenceDataItem> {
                 new ReferenceDataItem(ReferenceDataType.BookType, "Hardcover") { Id = 1 },
                 new ReferenceDataItem(ReferenceDataType.BookType, "Trade Paperback") { Id = 2 },
@@ -40,6 +45,11 @@ namespace Bookstore.Data
            };
 
             context.ReferenceData.AddRange(referenceDataItems);
+
+            if (context.Book.Any()) {
+                context.SaveChanges();
+                return;
+            }
 
             var books = new List<Book> {            
                 new Book("2020: The Apocalypse", "Li Juan", "6556784356", 15, 1, 13, 5, 10.95M, 25, null, null, "/Content/Images/coverimages/apocalypse.png") { Id = 1 },
